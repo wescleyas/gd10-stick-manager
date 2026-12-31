@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GD10 Card Manager</title>
+    <meta name="description" content="Verifique, corrija, teste e monte cartões de memória para Game Stick GD10." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-BdRJNwzo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-VfSvOz20.css">
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="app" id="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7z"/>
+              <path d="M14 14h1.5a1.5 1.5 0 0 0 0-3H14v6"/>
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+            </svg>
+          </div>
+          <div>
+            <p class="brand-name">GD10 Card Manager</p>
+            <p class="brand-sub">game stick toolkit</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Seções">
+          <button class="nav-item active" data-tab="diagnostico">
+            <span class="nav-icon">01</span>
+            <span class="nav-label">Diagnóstico</span>
+          </button>
+          <button class="nav-item" data-tab="simulador">
+            <span class="nav-icon">02</span>
+            <span class="nav-label">Simulador TV</span>
+          </button>
+          <button class="nav-item" data-tab="criar">
+            <span class="nav-icon">03</span>
+            <span class="nav-label">Criar GD10</span>
+          </button>
+          <button class="nav-item" data-tab="jogos">
+            <span class="nav-icon">04</span>
+            <span class="nav-label">Jogos</span>
+          </button>
+        </nav>
+
+        <div class="card-picker">
+          <p class="picker-label">Cartão</p>
+          <div class="picker-status" id="pickerStatus">
+            <span class="dot dot-off" id="pickerDot"></span>
+            <span id="pickerName">Nenhum cartão selecionado</span>
+          </div>
+          <button class="btn btn-primary btn-full" id="btnPickCard">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M7 4v6M4 17h16M17 14v6"/></svg>
+            Selecionar cartão
+          </button>
+          <p class="picker-hint">Selecione a pasta raiz do cartão de memória (SD). O navegador pede permissão de leitura/escrita.</p>
+        </div>
+
+        <div class="sidebar-foot">
+          <p id="envNote" class="env-note"></p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="tabEyebrow">Verificação e correção</p>
+            <h1 class="page-title" id="tabTitle">Diagnóstico do cartão</h1>
+          </div>
+          <div class="topbar-right">
+            <div class="stat-pill" id="statPill">
+              <span class="stat-pill-label">status</span>
+              <span class="stat-pill-value" id="globalStatus">aguardando cartão</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- DIAGNÓSTICO -->
+        <section class="tab-panel active" id="tab-diagnostico">
+          <div class="panel-grid">
+            <div class="card card-hero">
+              <div class="card-head">
+                <div>
+                  <h2>Saúde do cartão</h2>
+                  <p class="muted">Lê a estrutura do cartão, encontra problemas comuns do Game Stick GD10 e aplica correções seguras.</p>
+                </div>
+                <div class="hero-actions">
+                  <button class="btn btn-primary" id="btnScan">Analisar cartão</button>
+                  <button class="btn btn-ghost" id="btnFix" disabled>Aplicar correções</button>
+                </div>
+              </div>
+
+              <div class="health-row">
+                <div class="health-score" id="healthScore">
+                  <svg viewBox="0 0 120 120" class="score-ring" aria-hidden="true">
+                    <circle cx="60" cy="60" r="52" class="ring-track"/>
+                    <circle cx="60" cy="60" r="52" class="ring-fill" id="scoreRing" style="stroke-dasharray: 327; stroke-dashoffset: 327;"/>
+                  </svg>
+                  <div class="score-inner">
+                    <span class="score-num" id="scoreNum">--</span>
+                    <span class="score-label">saúde</span>
+                  </div>
+                </div>
+                <div class="health-metrics">
+                  <div class="metric"><span class="metric-value" id="mFiles">0</span><span class="metric-label">arquivos</span></div>
+                  <div class="metric"><span class="metric-value" id="mGames">0</span><span class="metric-label">jogos</span></div>
+                  <div class="metric"><span class="metric-value" id="mSystems">0</span><span class="metric-label">sistemas</span></div>
+                  <div class="metric"><span class="metric-value" id="mSize">0 MB</span><span class="metric-label">tamanho</span></div>
+                </div>
+              </div>
+
+              <div class="limits-note">
+                <strong>Nota real:</strong> o navegador lê os arquivos pela API de arquivos (não os setores brutos do SD). O diagnóstico cobre estrutura, arquivos ausentes, nomes inválidos, duplicatas, entradas vazias e layout GD10. Corrupção física do cartão precisa de teste no PC/sistema.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Problemas encontrados</h2>
+                  <p class="muted" id="issuesSummary">Nenhuma análise ainda.</p>
+                </div>
+                <div class="filter-row">
+                  <button class="chip active" data-filter="all">Todos</button>
+                  <button class="chip" data-filter="error">Erros</button>
+                  <button class="chip" data-filter="warn">Avisos</button>
+                  <button class="chip" data-filter="ok">Ok</button>
+                </div>
+              </div>
+              <div class="issues-list" id="issuesList">
+                <div class="empty-state">
+                  <div class="empty-icon">◎</div>
+                  <p>Selecione um cartão e clique em <strong>Analisar cartão</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card log-card">
+            <div class="card-head">
+              <div>
+                <h2>Registro</h2>
+                <p class="muted">O que foi lido e o que foi corrigido.</p>
+              </div>
+              <button class="btn btn-ghost btn-small" id="btnClearLog">Limpar</button>
+            </div>
+            <pre class="log" id="log">[pronto] aguardando seleção do cartão.</pre>
+          </div>
+        </section>
+
+        <!-- SIMULADOR -->
+        <section class="tab-panel" id="tab-simulador">
+          <div class="panel-grid sim-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Simulador de TV</h2>
+                  <p class="muted">Simula o fluxo de inicialização do Game Stick na TV usando os dados reais do cartão selecionado. Serve para confirmar que a estrutura e os jogos estão prontos.</p>
+                </div>
+                <div class="hero-actions">
+                  <button class="btn btn-primary" id="btnBoot">Iniciar teste</button>
+                  <button class="btn btn-ghost" id="btnResetSim">Reiniciar</button>
+                </div>
+              </div>
+
+              <div class="sim-checks" id="simChecks">
+                <div class="sim-check"><span class="sim-check-dot" id="ck-structure"></span><span>Estrutura de pastas</span><span class="sim-check-val" id="ck-structure-v">—</span></div>
+                <div class="sim-check"><span class="sim-check-dot" id="ck-config"></span><span>Configuração</span><span class="sim-check-val" id="ck-config-v">—</span></div>
+                <div class="sim-check"><span class="sim-check-dot" id="ck-games"></span><span>Jogos encontrados</span><span class="sim-check-val" id="ck-games-v">—</span></div>
+                <div class="sim-check"><span class="sim-check-dot" id="ck-readable"></span><span>Leitura dos arquivos</span><span class="sim-check-val" id="ck-readable-v">—</span></div>
+                <div class="sim-check"><span class="sim-check-dot" id="ck-menu"></span><span>Menu de jogos</span><span class="sim-check-val" id="ck-menu-v">—</span></div>
+              </div>
+              <p class="limits-note" style="margin-top:14px;"><strong>Nota real:</strong> isto é uma simulação de boot/menu baseada nos arquivos do cartão (não emulação do hardware GD10). Ela confirma que os dados estão legíveis e organizados para o game stick.</p>
+            </div>
+
+            <div class="tv-wrap">
+              <div class="tv-label">TV • HDMI 1 • GAME STICK</div>
+              <div class="tv" id="tv">
+                <div class="tv-screen" id="tvScreen">
+                  <div class="tv-idle" id="tvIdle">
+                    <div class="tv-idle-icon">📺</div>
+                    <p>Sem sinal</p>
+                    <p class="tv-idle-sub">Clique em "Iniciar teste" para simular o boot.</p>
+                  </div>
+                  <div class="tv-boot hidden" id="tvBoot">
+                    <div class="boot-logo">
+                      <div class="boot-mark">GD10</div>
+                      <div class="boot-sub">GAME STICK</div>
+                    </div>
+                    <div class="boot-bar"><div class="boot-bar-fill" id="bootBar"></div></div>
+                    <p class="boot-text" id="bootText">Inicializando...</p>
+                  </div>
+                  <div class="tv-menu hidden" id="tvMenu">
+                    <div class="tv-menu-head">
+                      <span class="tv-menu-brand">GAME STICK</span>
+                      <span class="tv-menu-count" id="tvMenuCount">0 jogos</span>
+                    </div>
+                    <div class="tv-menu-body">
+                      <div class="tv-systems" id="tvSystems"></div>
+                      <div class="tv-games" id="tvGames"></div>
+                    </div>
+                    <div class="tv-menu-foot">
+                      <span>▲▼ selecionar</span><span>OK abrir</span><span id="tvFootStatus">pronto</span>
+                    </div>
+                  </div>
+                  <div class="tv-game hidden" id="tvGame">
+                    <div class="tv-game-inner">
+                      <p class="tv-game-system" id="tvGameSystem">SISTEMA</p>
+                      <p class="tv-game-name" id="tvGameName">Jogo</p>
+                      <div class="tv-game-pulse"></div>
+                      <p class="tv-game-msg" id="tvGameMsg">Carregando ROM do cartão...</p>
+                      <button class="btn btn-small btn-primary" id="btnBackMenu">Voltar ao menu</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="tv-scanlines" aria-hidden="true"></div>
+              </div>
+              <div class="tv-controls">
+                <button class="tv-btn" id="tvUp" aria-label="Cima">▲</button>
+                <button class="tv-btn" id="tvOk" aria-label="OK">OK</button>
+                <button class="tv-btn" id="tvDown" aria-label="Baixo">▼</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- CRIAR -->
+        <section class="tab-panel" id="tab-criar">
+          <div class="panel-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Novo Game Stick GD10</h2>
+                  <p class="muted">Prepara um cartão zerado (ou uma pasta vazia) com a estrutura do GD10, pastas por sistema, configuração e índice de jogos.</p>
+                </div>
+              </div>
+
+              <div class="form-block">
+                <label class="field-label" for="buildName">Nome do cartão</label>
+                <input class="input" id="buildName" value="GAME-STICK-GD10" maxlength="32" />
+              </div>
+
+              <div class="form-block">
+                <p class="field-label">Sistemas a incluir</p>
+                <div class="systems-pick" id="systemsPick"></div>
+              </div>
+
+              <div class="form-block">
+                <label class="check-row"><input type="checkbox" id="optSampleConfig" checked /> <span>Gerar <code>config/settings.json</code> e <code>game-list.json</code></span></label>
+                <label class="check-row"><input type="checkbox" id="optReadme" checked /> <span>Gerar <code>LEIA-ME.txt</code> com instruções</span></label>
+              </div>
+
+              <div class="limits-note">
+                <strong>Nota real:</strong> o navegador cria a estrutura e os arquivos de configuração. Firmware/BIOS proprietário do GD10 e ROMs comerciais não são incluídos — adicione seus próprios jogos na aba <strong>Jogos</strong> ou copie seu pack de base para o cartão.
+              </div>
+
+              <div class="hero-actions" style="margin-top:18px;">
+                <button class="btn btn-primary" id="btnBuild">Criar estrutura no cartão</button>
+                <button class="btn btn-ghost" id="btnPickBuildSource">Importar pack base (pasta)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Estrutura que será criada</h2>
+                  <p class="muted">Prévia da árvore no cartão selecionado.</p>
+                </div>
+              </div>
+              <pre class="tree" id="buildTree"></pre>
+              <div id="buildResult" class="build-result"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- JOGOS -->
+        <section class="tab-panel" id="tab-jogos">
+          <div class="panel-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Biblioteca de jogos</h2>
+                  <p class="muted">Gerencie os jogos do cartão. Adicione ROMs do computador ou remova jogos instalados.</p>
+                </div>
+                <div class="hero-actions">
+                  <button class="btn btn-primary" id="btnAddGames">Adicionar jogos</button>
+                  <button class="btn btn-ghost" id="btnRefreshGames">Atualizar</button>
+                </div>
+              </div>
+
+              <div class="games-toolbar">
+                <input class="input input-search" id="gameSearch" placeholder="Buscar jogo..." />
+                <select class="input input-select" id="gameSystemFilter">
+                  <option value="all">Todos os sistemas</option>
+                </select>
+                <select class="input input-select" id="gameSort">
+                  <option value="name">Nome</option>
+                  <option value="system">Sistema</option>
+                  <option value="size">Tamanho</option>
+                </select>
+              </div>
+
+              <div class="drop-zone" id="dropZone" tabindex="0">
+                <div class="drop-zone-icon">＋</div>
+                <p><strong>Arraste jogos aqui</strong> ou use "Adicionar jogos"</p>
+                <p class="muted">Os arquivos são copiados para a pasta do sistema no cartão. Você também pode soltar arquivos para adicionar.</p>
+              </div>
+
+              <div class="games-summary" id="gamesSummary">0 jogos</div>
+              <div class="games-list" id="gamesList">
+                <div class="empty-state">
+                  <div class="empty-icon">🎮</div>
+                  <p>Nenhum jogo carregado. Selecione um cartão e clique em <strong>Atualizar</strong>.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Detalhes</h2>
+                  <p class="muted">Informações do jogo selecionado.</p>
+                </div>
+              </div>
+              <div class="game-detail" id="gameDetail">
+                <div class="empty-state small">
+                  <div class="empty-icon">◇</div>
+                  <p>Selecione um jogo na lista.</p>
+                </div>
+              </div>
+              <div class="detail-actions" id="detailActions" style="display:none;">
+                <button class="btn btn-danger" id="btnDeleteGame">Excluir do cartão</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="modal">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h3 id="modalTitle"></h3>
+        <div id="modalBody" class="modal-body"></div>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+  </body>
+</html>

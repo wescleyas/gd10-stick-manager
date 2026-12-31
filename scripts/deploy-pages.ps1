@@ -17,6 +17,8 @@ Push-Location $tmp
 try {
   git init
   git checkout -b gh-pages
+  git config user.email "wescleyas@users.noreply.github.com"
+  git config user.name "wescleyas"
   git add -A
   git commit -m "Deploy GD10 Card Manager"
   git remote add origin "https://github.com/wescleyas/gd10-stick-manager.git"
